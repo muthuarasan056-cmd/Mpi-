@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honest - MPI Report Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #eef2f6; color: #000; }
+  .app-bar { background: #0f2a5c; color: #fff; padding: 14px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #cbd5e1; }
+  .tab { flex: 1; padding: 12px; border: none; background: #fff; font-weight: bold; font-size: 14px; color: #475569; cursor: pointer; }
+  .tab.active { color: #0f2a5c; border-bottom: 3px solid #0f2a5c; }
+  .container { max-width: 820px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card h3 { font-size: 14px; color: #0f2a5c; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #334155; }
+  input, select, textarea { width: 100%; padding: 8px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 13px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .btn-primary { background: #0f2a5c; color: #fff; }
+  .btn-gps { background: #0284c7; color: #fff; margin-top: 4px; padding: 8px; font-size: 12px; }
+  .hidden { display: none; }
+
+  /* A4 Exact Print Layout */
+  .page { background: #fff; width: 100%; max-width: 794px; margin: 0 auto 16px; padding: 16px; border: 1px solid #000; font-size: 10.5px; color: #000; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .header-box { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f2a5c; padding-bottom: 6px; margin-bottom: 6px; }
+  .header-title { text-align: center; flex: 1; }
+  .header-title h2 { color: #0f2a5c; font-size: 13px; }
+  .header-title p { font-size: 9px; margin-top: 2px; }
+  .report-heading { text-align: center; font-weight: bold; font-size: 12px; text-decoration: underline; margin: 6px 0; }
+  table.aqs-tbl { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10px; }
+  table.aqs-tbl th, table.aqs-tbl td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; }
+  table.aqs-tbl th { background: #f1f5f9; text-align: left; font-weight: bold; }
+  .photo-grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .p-box { border: 1px solid #000; height: 220px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fafafa; }
+  .p-box img { width: 100%; height: 100%; object-fit: cover; }
+  .sig-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #000; margin-top: 8px; font-size: 9px; }
+  .sig-cell { border-right: 1px solid #000; padding: 6px; min-height: 80px; }
+  .sig-cell:last-child { border-right: none; }
+  .legend { font-size: 8.5px; border: 1px solid #000; padding: 4px; margin-top: 4px; line-height: 1.4; }
+  .footer-note { font-size: 7.5px; text-align: center; margin-top: 6px; }
+
+  @media print {
+    body { background: #fff; }
+    .app-bar, .tabs, #formTab, .no-print { display: none !important; }
+    #previewTab { display: block !important; }
+    .container { padding: 0; max-width: 100%; }
+    .page { border: 1px solid #000; margin: 0; width: 100%; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-bar">
+  <h3>HONEST &mdash; MPI Report App</h3>
+</div>
+
+<div class="tabs no-print">
+  <button class="tab active" id="tForm" onclick="switchTab('form')">1. Enter Site Details</button>
+  <button class="tab" id="tPrev" onclick="switchTab('prev')">2. Preview &amp; PDF</button>
+</div>
+
+<div class="container">
+  <!-- FORM TAB -->
+  <div id="formTab">
+    <div class="card">
+      <h3>Project &amp; Location</h3>
+      <label>Client</label>
+      <input id="client" value="SENG FENG ENGINEERING PTE LTD" oninput="render()">
+      <label style="margin-top:6px;">Client Address</label>
+      <input id="clientAddr" value="25 TUAS AVENUE 13, #01-10, SINGAPORE (638991)" oninput="render()">
+      <label style="margin-top:6px;">Project Name</label>
+      <input id="projectName" value="MK07 TUAS SOUTH AVENUE 5 AND TUAS SOUTH AVENUE 14" oninput="render()">
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Report No.</label>
+          <input id="reportNo" value="AQS-SF-MT-2026-006" oninput="render()">
+        </div>
+        <div>
+          <label>Date of Test</label>
+          <input type="date" id="dateTest" oninput="render()">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Location (GPS Auto-Fill)</label>
+          <input id="location" value="25 TUAS AVENUE 13/18" oninput="render()">
+          <button type="button" class="btn btn-gps" onclick="getLocation()">📍 Get Live GPS Location</button>
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" id="timeTest" oninput="render()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Inspection Details</h3>
+      <label>Item Tested</label>
+      <input id="itemTested" value="PEDESTRIAN GRATINGS & COVERED DRAIN - PEDESTRIAN GRATING HINGE TYPE" oninput="render()">
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>Base Material</label><input id="material" value="CARBON STEEL" oninput="render()"></div>
+        <div><label>Standard / Code</label><input id="code" value="AWS D1.1" oninput="render()"></div>
+        <div><label>Length Tested (%)</label><input id="lengthTested" value="30%" oninput="render()"></div>
+        <div><label>Result</label><select id="result" onchange="render()"><option value="ACC">ACC</option><option value="REJ">REJ</option></select></div>
+        <div><label>Inspector Name</label><input id="inspector" value="ARUN ARASAN" oninput="render()"></div>
+        <div><label>Light Intensity</label><input id="light" value="1200 LUX" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Site Photos (Up to 9 Photos for Page 2)</h3>
+      <input type="file" id="photosInput" accept="image/*" multiple onchange="loadPhotos(event)">
+      <p style="font-size:11px; color:#64748b; margin-top:4px;">Note: Selecting photos updates Page 2 automatically.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="switchTab('prev')">Generate 2-Page PDF Preview &rarr;</button>
+  </div>
+
+  <!-- PREVIEW TAB -->
+  <div id="previewTab" class="hidden">
+    <div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;">
+      <button class="btn" style="background:#cbd5e1;" onclick="switchTab('form')">&larr; Edit</button>
+      <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <!-- PAGE 1 -->
+    <div class="page">
+      <div class="header-box">
+        <div style="font-weight:bold; color:#0f2a5c; font-size:18px;">AQS</div>
+        <div class="header-title">
+          <h2>ADVANCE QUALITY SOLUTIONS PTE LTD</h2>
+          <p>NO.1 SUNVIEW ROAD, #08-20, ECO-TECH@SUNVIEW, SINGAPORE 627615</p>
+          <p>Tel: +65 6262 4110 | Fax: +65 6250 2815 | Email: ops@aqs.com.sg</p>
+        </div>
+        <div style="font-size:8px; text-align:right; font-weight:bold;">SAC-SINGLAS<br>PAGE 01 OF 02</div>
+      </div>
+      <div class="report-heading">MAGNETIC PARTICLE INSPECTION REPORT</div>
+
+      <table class="aqs-tbl">
+        <tr><th width="22%">CLIENT</th><td width="30%" id="p_client"></td><th width="22%">REPORT NO.</th><td id="p_reportNo"></td></tr>
+        <tr><th>CLIENT ADDRESS</th><td id="p_clientAddr"></td><th>DRAWING NO.</th><td>NA</td></tr>
+        <tr><th>PROJECT NAME</th><td id="p_projectName"></td><th>STANDARD / CODE</th><td id="p_code"></td></tr>
+        <tr><th>PROJECT NO.</th><td>NA</td><th>PROCEDURE NO / REV</th><td>AQS-NDT-AWS-001 Rev.1</td></tr>
+        <tr><th>DATE / TIME OF TEST</th><td id="p_datetime"></td><th>ACC/REJ CRITERIA</th><td>AWS D1.1 Table 8.1</td></tr>
+        <tr><th>LOCATION</th><td id="p_location"></td><th>DETECTION MEDIA</th><td>NABAKEM/SM-15/260408</td></tr>
+        <tr><th>ITEM TESTED</th><td id="p_itemTested"></td><th>BACKGROUND</th><td>NABAKEM/MP35-/260413</td></tr>
+        <tr><th>BASE MATERIAL</th><td id="p_material"></td><th>SURFACE TEMP</th><td>AMBIENT</td></tr>
+        <tr><th>FLUX GENERATION</th><td>CONTINUOUS WET METHOD</td><th>HEAT TREATMENT</th><td>NIL</td></tr>
+        <tr><th>POLE DISTANCE</th><td>3 TO 6 inches</td><th>LIGHTING EQUIP.</th><td>NATURAL</td></tr>
+        <tr><th>EQUIPMENT / CURRENT</th><td>AC YOKE</td><th>LIFTING BLOCK SL.NO</th><td>AQS-MT-02</td></tr>
+        <tr><th>SERIAL NO.</th><td>AC 11113</td><th>DEVIATION</th><td>NIL</td></tr>
+        <tr><th>LIGHT METER SR. NO</th><td>NA</td><th>LIGHT INTENSITY</th><td id="p_light"></td></tr>
+      </table>
+
+      <table class="aqs-tbl">
+        <thead>
+          <tr><th>S/N</th><th>WELD IDENTIFICATION</th><th>QTY</th><th>SIZE</th><th>THK</th><th>LENGTH TESTED</th><th>WELDER</th><th>OBS</th><th>RESULT</th><th>REMARKS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td id="p_weldId"></td>
+            <td></td><td></td><td></td>
+            <td id="p_lengthTested"></td>
+            <td>NA</td><td></td>
+            <td id="p_result" style="font-weight:bold;"></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="legend">
+        <b>CC:</b> CENTRE LINE CRACK | <b>TC:</b> TRANSVERSE CRACK | <b>WH:</b> WORM HOLE | <b>SP:</b> SPATTER | <b>POR:</b> POROSITY | <b>ACC:</b> ACCEPTED | <b>NAD:</b> NO APPARENT DISCONTINUITY | <b>LI:</b> LINEAR INDICATION | <b>LC:</b> LONGITUDINAL CRACK | <b>GM:</b> GRINDING MARK | <b>REJ:</b> REJECTED
+      </div>
+
+      <div class="sig-grid">
+        <div class="sig-cell"><b>INSPECTED BY:</b><br>NDT ASNT Level-II<br>NAME: <span id="p_inspector"></span><br>DATE: <span class="p_date_only"></span></div>
+        <div class="sig-cell"><b>VERIFIED BY:</b><br>AUTHORISED SIGNATORY<br>NAME: R. RAJESH<br>DATE: <span class="p_date_only"></span></div>
+        <div class="sig-cell"><b>REVIEWED BY:</b><br>CLIENT REPRESENTATIVE<br>NAME:<br>DATE:</div>
+        <div class="sig-cell"><b>REVIEWED BY:</b><br>THIRD PARTY<br>NAME: Kelvin Tee<br>DATE:</div>
+      </div>
+
+      <div class="footer-note">
+        THE RESULTS REPORTED HEREIN HAVE BEEN PERFORMED IN ACCORDANCE WITH THE LABORATORY'S TERMS OF ACCREDITATION UNDER THE SINGAPORE ACCREDITATION COUNCIL.<br>
+        THIS REPORT SHALL NOT BE REPRODUCED AS A PART OR FULL WITHOUT PRIOR WRITTEN APPROVAL FROM AQS.
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page">
+      <div class="header-box">
+        <div style="font-weight:bold; color:#0f2a5c; font-size:18px;">AQS</div>
+        <div class="header-title">
+          <h2>ADVANCE QUALITY SOLUTIONS PTE LTD</h2>
+          <p>NO.1 SUNVIEW ROAD, #08-20, ECO-TECH@SUNVIEW, SINGAPORE 627615</p>
+        </div>
+        <div style="font-size:8px; text-align:right; font-weight:bold;">PAGE 02 OF 02</div>
+      </div>
+      <table class="aqs-tbl">
+        <tr><th width="20%">CLIENT</th><td id="p2_client"></td><th width="20%">REPORT NO.</th><td id="p2_reportNo"></td></tr>
+        <tr><th>PROJECT NAME</th><td colspan="3" id="p2_projectName"></td></tr>
+        <tr><th>DATE / TIME</th><td id="p2_datetime"></td><th>MATERIAL</th><td id="p2_material"></td></tr>
+        <tr><th>LOCATION</th><td id="p2_location"></td><th>TYPE OF INSPECTION</th><td>MAGNETIC PARTICLE INSPECTION</td></tr>
+        <tr><th>ITEM TESTED</th><td colspan="3" id="p2_itemTested"></td></tr>
+      </table>
+      <div style="font-weight:bold; font-size:10px; margin-top:4px;">PHOTOS:</div>
+      <div class="photo-grid-9" id="photoGrid9"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let imgData = [];
+(function(){
+  const now = new Date();
+  document.getElementById('dateTest').value = now.toISOString().split('T')[0];
+  document.getElementById('timeTest').value = now.toTimeString().slice(0,5);
+  render();
+})();
+
+function switchTab(t) {
+  document.getElementById('formTab').classList.toggle('hidden', t !== 'form');
+  document.getElementById('previewTab').classList.toggle('hidden', t !== 'prev');
+  document.getElementById('tForm').classList.toggle('active', t === 'form');
+  document.getElementById('tPrev').classList.toggle('active', t === 'prev');
+  render();
+}
+
+function getLocation() {
+  const locInput = document.getElementById('location');
+  if (!navigator.geolocation) {
+    alert('GPS not supported on this device');
+    return;
+  }
+  locInput.value = 'Fetching GPS...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(5);
+    const lng = pos.coords.longitude.toFixed(5);
+    locInput.value = `Lat: ${lat}, Lng: ${lng}`;
+    render();
+  }, err => {
+    locInput.value = '25 TUAS AVENUE 13/18';
+    alert('Please allow Location permission in Safari/Chrome settings.');
+  });
+}
+
+function loadPhotos(e) {
+  imgData = [];
+  const files = Array.from(e.target.files).slice(0, 9);
+  let loaded = 0;
+  files.forEach((f, idx) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      imgData[idx] = ev.target.result;
+      loaded++;
+      if (loaded === files.length) render();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function v(id) { return document.getElementById(id).value; }
+
+function render() {
+  const dt = `${v('dateTest')} ${v('timeTest')}`;
+  document.getElementById('p_client').textContent = v('client');
+  document.getElementById('p2_client').textContent = v('client');
+  document.getElementById('p_clientAddr').textContent = v('clientAddr');
+  document.getElementById('p_projectName').textContent = v('projectName');
+  document.getElementById('p2_projectName').textContent = v('projectName');
+  document.getElementById('p_reportNo').textContent = v('reportNo');
+  document.getElementById('p2_reportNo').textContent = v('reportNo');
+  document.getElementById('p_datetime').textContent = dt;
+  document.getElementById('p2_datetime').textContent = dt;
+  document.getElementById('p_location').textContent = v('location');
+  document.getElementById('p2_location').textContent = v('location');
+  document.getElementById('p_itemTested').textContent = v('itemTested');
+  document.getElementById('p2_itemTested').textContent = v('itemTested');
+  document.getElementById('p_weldId').textContent = v('itemTested') + ' WELDED JOINTS';
+  document.getElementById('p_material').textContent = v('material');
+  document.getElementById('p2_material').textContent = v('material');
+  document.getElementById('p_code').textContent = v('code');
+  document.getElementById('p_lengthTested').textContent = v('lengthTested');
+  document.getElementById('p_result').textContent = v('result');
+  document.getElementById('p_inspector').textContent = v('inspector');
+  document.getElementById('p_light').textContent = v('light');
+  document.querySelectorAll('.p_date_only').forEach(el => el.textContent = v('dateTest'));
+
+  const grid = document.getElementById('photoGrid9');
+  grid.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const box = document.createElement('div');
+    box.className = 'p-box';
+    if (imgData[i]) {
+      const img = document.createElement('img');
+      img.src = imgData[i];
+      box.appendChild(img);
+    } else {
+      box.innerHTML = `<span style="color:#cbd5e1;font-size:10px;">Photo ${i+1}</span>`;
+    }
+    grid.appendChild(box);
+  }
+}
+</script>
+</body>
+</html>
